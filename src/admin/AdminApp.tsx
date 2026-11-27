@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
 import type { AdminContent } from '../../shared/admin.ts'
+import type { AdminBookingRow } from '../../shared/bookings.ts'
 import { api, ApiError, errorText } from './api'
 import { AdminContext } from './context'
 import { Toast } from './ui'
@@ -12,6 +13,7 @@ import ReviewsTab from './tabs/ReviewsTab'
 import SettingsTab from './tabs/SettingsTab'
 import GalleryTab from './tabs/GalleryTab'
 import BookingsTab from './tabs/BookingsTab'
+import ContractPage from './ContractPage'
 
 const tabs = [
   { to: 'bookings', label: 'Bookings', icon: 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z' },
@@ -28,10 +30,16 @@ function Shell({ email, onSignOut }: { email: string; onSignOut: () => void }) {
   const toastTimer = useRef<number | undefined>(undefined)
   const navigate = useNavigate()
 
+  const [badge, setBadge] = useState(0)
+
   const reload = useCallback(async () => {
     try {
       setContent(await api<AdminContent>('GET', '/admin/content'))
       setError(null)
+      // Bookings badge: new requests plus reschedule requests.
+      api<AdminBookingRow[]>('GET', '/admin/bookings?status=pending,confirmed')
+        .then((rows) => setBadge(rows.filter((r) => r.status === 'pending').length + rows.reduce((s, r) => s + r.pendingReschedules, 0)))
+        .catch(() => {})
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) navigate('/admin/login', { replace: true })
       else setError(errorText(e))
@@ -78,9 +86,16 @@ function Shell({ email, onSignOut }: { email: string; onSignOut: () => void }) {
           {tabs.map((t) => (
             <li key={t.to} className="flex flex-1 md:block">
               <NavLink to={t.to} className={tabCls}>
-                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={t.icon} />
-                </svg>
+                <span className="relative">
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={t.icon} />
+                  </svg>
+                  {t.to === 'bookings' && badge > 0 && (
+                    <span className="absolute -top-1.5 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-rose px-1 text-[0.6rem] font-bold text-white" aria-label={`${badge} need attention`}>
+                      {badge}
+                    </span>
+                  )}
+                </span>
                 {t.label}
               </NavLink>
             </li>
@@ -160,6 +175,10 @@ export default function AdminApp() {
     <Routes>
       <Route path="login" element={<Login />} />
       <Route path="verify" element={<Verify onSignedIn={(e) => setEmail(e)} />} />
+      <Route
+        path="bookings/:id/contract"
+        element={email === undefined ? <p className="p-8 text-muted">Loading…</p> : email === null ? <Navigate to="/admin/login" replace /> : <ContractPage />}
+      />
       <Route
         path="*"
         element={

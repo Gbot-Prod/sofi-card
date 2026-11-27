@@ -29,6 +29,20 @@
       "when": 1795801056501,
       "tag": "0003_seed_photo_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795801367163,
+      "tag": "0004_huge_molten_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795801490297,
+      "tag": "0005_booking_copy",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { orderSchema } from '../../../shared/admin.ts'
 import { db } from '../../db/client.ts'
 import type { AdminEnv } from '../../lib/session.ts'
+import { isUniqueViolation } from '../../lib/pgError.ts'
 import { parseJson } from '../../lib/validate.ts'
 
 type SortableTable = PgTable & { id: PgColumn; sort: PgColumn }
@@ -42,7 +43,7 @@ export function listRoutes(o: Options) {
           .returning()
         return c.json(row, 201)
       } catch (e) {
-        if ((e as { code?: string }).code === '23505') throw new HTTPException(409, { message: 'That id is already used' })
+        if (isUniqueViolation(e)) throw new HTTPException(409, { message: 'That id is already used' })
         throw e
       }
     })

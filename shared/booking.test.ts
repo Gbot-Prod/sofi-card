@@ -55,6 +55,10 @@ describe('makeBookingSchema', () => {
     phone: '+63 917 123 4567',
     location: 'BGC, Taguig',
     notes: '',
+    shootType: 'creative',
+    portfolioOptOut: false,
+    agreeTerms: true,
+    termsVersion: 1,
   }
 
   it('accepts a valid request', () => {
@@ -64,6 +68,11 @@ describe('makeBookingSchema', () => {
   it('rejects unknown packages and past dates', () => {
     expect(schema.safeParse({ ...valid, packageId: 'deluxe' }).success).toBe(false)
     expect(schema.safeParse({ ...valid, date: '2026-03-10' }).success).toBe(false)
+  })
+
+  it('needs the terms agreed and a known project type', () => {
+    expect(schema.safeParse({ ...valid, agreeTerms: false }).success).toBe(false)
+    expect(schema.safeParse({ ...valid, shootType: 'wedding' }).success).toBe(false)
   })
 
   it('has no time field', () => {

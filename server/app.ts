@@ -7,7 +7,9 @@ import { secureHeaders } from 'hono/secure-headers'
 import { isProd } from './env.ts'
 import { requireAdmin, type AdminEnv } from './lib/session.ts'
 import { adminContentRoutes } from './routes/admin/content.ts'
+import { adminBookingRoutes } from './routes/admin/bookings.ts'
 import { adminPhotoRoutes } from './routes/admin/photos.ts'
+import { bookingRoutes } from './routes/bookings.ts'
 import { imgRoutes } from './routes/img.ts'
 import { authRoutes } from './routes/auth.ts'
 import { contentRoutes } from './routes/content.ts'
@@ -39,8 +41,7 @@ app.use(
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
       imgSrc: ["'self'", 'data:', 'blob:'],
-      // Web3Forms goes away in phase 4.
-      connectSrc: ["'self'", 'https://api.web3forms.com'],
+      connectSrc: ["'self'"],
       frameAncestors: ["'none'"],
       baseUri: ["'self'"],
       formAction: ["'self'"],
@@ -61,11 +62,13 @@ api.use((c, next) => (c.req.method === 'POST' && c.req.path === '/api/admin/phot
 api.route('/', healthRoutes)
 api.route('/', contentRoutes)
 api.route('/', authRoutes)
+api.route('/', bookingRoutes)
 
 const admin = new Hono<AdminEnv>()
 admin.use(requireAdmin)
 admin.route('/', adminContentRoutes)
 admin.route('/', adminPhotoRoutes)
+admin.route('/', adminBookingRoutes)
 api.route('/admin', admin)
 
 api.all('*', (c) => c.json({ error: 'Not found' }, 404))

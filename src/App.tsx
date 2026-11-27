@@ -5,6 +5,7 @@ import Footer from './sections/Footer'
 import Home from './pages/Home'
 import Book from './pages/Book'
 import Terms from './pages/Terms'
+import ManageBooking from './pages/ManageBooking'
 
 // The admin is its own bundle; visitors never download it.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
@@ -20,6 +21,7 @@ function PublicSite() {
         <Routes>
           <Route path="/book" element={<Book />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/booking/:ref" element={<ManageBooking />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </div>

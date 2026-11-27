@@ -15,6 +15,7 @@ import { processImage, VARIANTS, variantKey, type Variant } from '../../lib/imag
 import { photoInUse, photoSrc } from '../../lib/photos.ts'
 import type { AdminEnv } from '../../lib/session.ts'
 import { deleteObjects, putObject, storageConfigured } from '../../lib/storage.ts'
+import { isUniqueViolation } from '../../lib/pgError.ts'
 import { parseJson } from '../../lib/validate.ts'
 
 const uuid = z.uuid()
@@ -122,7 +123,7 @@ export const adminPhotoRoutes = new Hono<AdminEnv>()
       const [row] = await db.insert(t.photoCategories).values({ name, slug: slugify(name), sort: (last ?? -1) + 1 }).returning()
       return c.json(row, 201)
     } catch (e) {
-      if ((e as { code?: string }).code === '23505') throw new HTTPException(409, { message: 'There is already a category with that name' })
+      if (isUniqueViolation(e)) throw new HTTPException(409, { message: 'There is already a category with that name' })
       throw e
     }
   })
