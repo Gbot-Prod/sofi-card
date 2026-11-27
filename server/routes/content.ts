@@ -5,6 +5,7 @@ import { settingsSchemas, type SettingKey, type SiteContent } from '../../shared
 import { seedContent } from '../../src/data/site.ts'
 import { db } from '../db/client.ts'
 import * as t from '../db/schema.ts'
+import { loadGallery } from '../lib/photos.ts'
 
 /** Drops null columns so optional fields are absent, matching the seed's shape. */
 function compact<T extends Record<string, unknown>>(row: T) {
@@ -53,6 +54,7 @@ export async function loadContent(): Promise<SiteContent> {
   ])
 
   if (!profile) throw new Error('The database has no profile row. Run `npm run db:seed`.')
+  const gallery = await loadGallery(profile.heroPhotoId, profile.avatarPhotoId)
 
   const stored = new Map(settingsRows.map((r) => [r.key, r.value]))
   const setting = <K extends SettingKey>(key: K) => {
@@ -87,6 +89,7 @@ export async function loadContent(): Promise<SiteContent> {
     rescheduleNoticeHours: setting('rescheduleNoticeHours'),
     freeReschedules: setting('freeReschedules'),
     terms: terms[0] ? { version: terms[0].id, bodyMd: terms[0].bodyMd } : seedContent.terms,
+    ...gallery,
   }
 }
 

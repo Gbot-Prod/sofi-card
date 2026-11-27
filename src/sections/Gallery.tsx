@@ -1,14 +1,51 @@
-import { useState } from 'react'
-import Lightbox from '../components/Lightbox'
-import { categories, photos } from '../data/gallery'
+import { useMemo, useState } from 'react'
+import Lightbox, { type LightboxPhoto } from '../components/Lightbox'
+import { photos as bundledPhotos } from '../data/gallery'
+import { useContent } from '../lib/content'
+
+type Item = LightboxPhoto & {
+  key: string
+  category: string
+  thumb: string
+  thumbSet?: string
+  width?: number
+  height?: number
+}
+
+/** Photos from the admin gallery, or the files in src/assets/portfolio until there are any. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useGalleryItems() {
+  const { photos, categories } = useContent()
+  return useMemo(() => {
+    if (photos.length) {
+      const name = new Map(categories.map((c) => [c.slug, c.name]))
+      const items: Item[] = photos.map((p) => ({
+        key: p.id,
+        category: name.get(p.category) ?? p.category,
+        alt: p.alt,
+        color: p.color,
+        width: p.width,
+        height: p.height,
+        thumb: p.src.thumb,
+        thumbSet: `${p.src.thumb} 480w, ${p.src.md} 1280w`,
+        src: p.src.lg,
+        srcSet: `${p.src.md} 1280w, ${p.src.lg} 2048w`,
+      }))
+      return { items, categories: categories.map((c) => c.name) }
+    }
+    const items: Item[] = bundledPhotos.map((p) => ({ key: p.src, category: p.category, alt: p.alt, thumb: p.src, src: p.src }))
+    return { items, categories: [...new Set(items.map((p) => p.category))] }
+  }, [photos, categories])
+}
 
 export default function Gallery() {
+  const { items, categories } = useGalleryItems()
   const [filter, setFilter] = useState<string | null>(null)
   const [open, setOpen] = useState<number | null>(null)
 
-  if (!photos.length) return null
+  if (!items.length) return null
 
-  const shown = filter ? photos.filter((p) => p.category === filter) : photos
+  const shown = filter ? items.filter((p) => p.category === filter) : items
   const chip = (active: boolean) =>
     `min-h-11 flex-none rounded-full border px-5 text-sm transition ${active ? 'border-plum bg-plum text-blush' : 'border-line-strong bg-white hover:border-plum'}`
 
@@ -32,9 +69,19 @@ export default function Gallery() {
 
       <ul className="mt-8 columns-2 gap-2 sm:gap-4 md:columns-3">
         {shown.map((p, i) => (
-          <li key={p.src} className="mb-2 break-inside-avoid sm:mb-4">
-            <button onClick={() => setOpen(i)} className="block w-full overflow-hidden rounded-lg bg-tone" aria-label={`Open ${p.alt}`}>
-              <img src={p.src} alt={p.alt} loading="lazy" decoding="async" className="w-full transition duration-300 hover:scale-[1.03]" />
+          <li key={p.key} className="mb-2 break-inside-avoid sm:mb-4">
+            <button onClick={() => setOpen(i)} className="block w-full overflow-hidden rounded-lg bg-tone" style={{ backgroundColor: p.color }} aria-label={`Open ${p.alt}`}>
+              <img
+                src={p.thumb}
+                srcSet={p.thumbSet}
+                sizes="(min-width: 768px) 33vw, 50vw"
+                width={p.width}
+                height={p.height}
+                alt={p.alt}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full transition duration-300 hover:scale-[1.03]"
+              />
             </button>
           </li>
         ))}

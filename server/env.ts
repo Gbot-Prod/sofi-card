@@ -39,6 +39,11 @@ const schema = z
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
     S3_REGION: z.string().default('auto'),
+    /** Path-style URLs (endpoint/bucket/key). Needed for S3Mock/MinIO locally. */
+    S3_FORCE_PATH_STYLE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
   })
   .superRefine((e, ctx) => {
     if (e.EMAIL_PROVIDER === 'gmail' && !(e.GMAIL_USER && e.GMAIL_APP_PASSWORD))

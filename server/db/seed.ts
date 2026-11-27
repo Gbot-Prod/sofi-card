@@ -4,7 +4,7 @@
 import { getTableColumns, sql, type SQL } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { settingsSchemas, type SettingKey } from '../../shared/content.ts'
-import { seedContent, seedPrivateSettings } from '../../src/data/site.ts'
+import { seedCategories, seedContent, seedPrivateSettings } from '../../src/data/site.ts'
 import { db, sqlClient } from './client.ts'
 import * as t from './schema.ts'
 
@@ -72,6 +72,12 @@ await db.transaction(async (tx) => {
       })),
     )
     .onConflictDoUpdate({ target: t.settings.key, set: excludedAll(t.settings, 'key') })
+
+  // Photo categories: keyed by slug; covers set in the admin are kept.
+  await tx
+    .insert(t.photoCategories)
+    .values(seedCategories.map((cat, i) => ({ ...cat, sort: i })))
+    .onConflictDoUpdate({ target: t.photoCategories.slug, set: { name: sql.raw('excluded."name"'), sort: sql.raw('excluded."sort"'), updatedAt: sql`now()` } })
 
   // Terms are append-only: only add version 1 if there are no terms yet.
   await tx

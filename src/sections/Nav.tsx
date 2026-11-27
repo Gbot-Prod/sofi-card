@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useContent } from '../lib/content'
-import { photos } from '../data/gallery'
-
-const links = [
-  ...(photos.length ? [{ href: '/#work', label: 'Work' }] : []),
-  { href: '/#packages', label: 'Packages' },
-  { href: '/#process', label: 'Process' },
-  { href: '/#faq', label: 'FAQ' },
-  { href: '/#contact', label: 'Contact' },
-]
+import { useGalleryItems } from './Gallery'
 
 export default function Nav() {
   const { profile } = useContent()
+  const hasWork = useGalleryItems().items.length > 0
+  const links = [
+    ...(hasWork ? [{ href: '/#work', label: 'Work' }] : []),
+    { href: '/#packages', label: 'Packages' },
+    { href: '/#process', label: 'Process' },
+    { href: '/#faq', label: 'FAQ' },
+    { href: '/#contact', label: 'Contact' },
+  ]
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
 

@@ -122,3 +122,32 @@ export const sessions = pgTable('sessions', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   userAgent: text('user_agent'),
 })
+
+// ── Phase 3: photos ────────────────────────────────────────────────────
+
+export const photoCategories = pgTable('photo_categories', {
+  id: serial('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  // Not a foreign key: photos references categories, and this keeps the cycle out of the schema.
+  // The API refuses to delete a photo while it's a cover.
+  coverPhotoId: uuid('cover_photo_id'),
+  sort: integer('sort').notNull().default(0),
+  ...timestamps,
+})
+
+/** Variants live in the bucket at photos/<id>/<thumb|md|lg>.webp. */
+export const photos = pgTable('photos', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  categoryId: integer('category_id')
+    .notNull()
+    .references(() => photoCategories.id, { onDelete: 'restrict' }),
+  alt: text('alt').notNull().default(''),
+  width: integer('width').notNull(),
+  height: integer('height').notNull(),
+  dominantColor: text('dominant_color').notNull(),
+  sourceHash: text('source_hash').notNull().unique(),
+  active: boolean('active').notNull().default(true),
+  sort: integer('sort').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})

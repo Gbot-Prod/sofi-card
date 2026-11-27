@@ -3,7 +3,7 @@ import profileImage from '../assets/picture.jpg'
 import { useContent } from '../lib/content'
 
 export default function Hero() {
-  const { profile } = useContent()
+  const { profile, heroPhoto } = useContent()
   return (
     <section className="mx-auto grid max-w-6xl items-end gap-10 px-4 pt-10 pb-16 sm:px-8 md:grid-cols-[1.25fr_0.75fr] md:pt-20 md:pb-24">
       <div>
@@ -30,8 +30,13 @@ export default function Hero() {
         </div>
       </div>
       <img
-        src={profileImage}
-        alt={`${profile.name}, a freelance photographer based in ${profile.location}.`}
+        src={heroPhoto?.src.md ?? profileImage}
+        srcSet={heroPhoto ? `${heroPhoto.src.thumb} 480w, ${heroPhoto.src.md} 1280w` : undefined}
+        sizes="(min-width: 768px) 24rem, 100vw"
+        width={heroPhoto?.width}
+        height={heroPhoto?.height}
+        style={heroPhoto ? { backgroundColor: heroPhoto.color } : undefined}
+        alt={heroPhoto?.alt || `${profile.name}, a freelance photographer based in ${profile.location}.`}
         className="aspect-[4/5] w-full rounded-t-full rounded-b-lg bg-tone object-cover md:max-w-sm md:justify-self-end"
         fetchPriority="high"
       />

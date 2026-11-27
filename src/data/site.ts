@@ -70,7 +70,23 @@ export const seedContent: SiteContent = {
   freeReschedules: 1,
 
   terms: { version: 1, bodyMd: termsV1 },
+
+  // Photos live in the bucket (admin › Gallery). Until there are any, the
+  // site falls back to files in src/assets/portfolio and src/assets/picture.jpg.
+  photos: [],
+  categories: [],
+  heroPhoto: null,
+  avatarPhoto: null,
 }
+
+/** Gallery categories created by the seed (the admin can add more). */
+export const seedCategories = [
+  { slug: 'pre-debut', name: 'Pre-debut' },
+  { slug: 'creative', name: 'Creative' },
+  { slug: 'prenup', name: 'Prenup' },
+  { slug: 'street-style', name: 'Street style' },
+  { slug: 'cosplay', name: 'Cosplay' },
+]
 
 /** Settings stored in the database but not sent to the public site. */
 export const seedPrivateSettings = {

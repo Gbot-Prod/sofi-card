@@ -15,6 +15,20 @@
       "when": 1795800193399,
       "tag": "0001_young_mandrill",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795800843948,
+      "tag": "0002_icy_taskmaster",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795801056501,
+      "tag": "0003_seed_photo_categories",
+      "breakpoints": true
     }
   ]
 }

@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
-import type { Photo } from '../data/gallery'
+
+/** `src` is the large image; `srcSet` lets the browser pick md on phones. */
+export type LightboxPhoto = { src: string; srcSet?: string; alt: string; color?: string }
 
 type Props = {
-  photos: Photo[]
+  photos: LightboxPhoto[]
   index: number
   onChange: (index: number) => void
   onClose: () => void
@@ -45,7 +47,15 @@ export default function Lightbox({ photos, index, onChange, onClose }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <img src={photo.src} alt={photo.alt} className="max-h-[88svh] max-w-full rounded object-contain" />
+      <img
+        key={photo.src}
+        src={photo.src}
+        srcSet={photo.srcSet}
+        sizes="100vw"
+        alt={photo.alt}
+        style={{ backgroundColor: photo.color }}
+        className="max-h-[88svh] max-w-full rounded object-contain"
+      />
       <button ref={closeRef} onClick={onClose} aria-label="Close" className="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20">
         ×
       </button>

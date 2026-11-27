@@ -73,6 +73,25 @@ export const settingsSchemas = {
 export type SettingKey = keyof typeof settingsSchemas
 export type Settings = { [K in SettingKey]: z.infer<(typeof settingsSchemas)[K]> }
 
+export const photoSchema = z.object({
+  id: z.string(),
+  /** Category slug. */
+  category: z.string(),
+  alt: z.string(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  /** Dominant colour, shown while the image loads. */
+  color: z.string(),
+  src: z.object({ thumb: z.string(), md: z.string(), lg: z.string() }),
+})
+
+export const categorySchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  /** Thumbnail URL of the cover photo, if one is set. */
+  cover: z.string().nullable(),
+})
+
 export const siteContentSchema = z.object({
   profile: profileSchema,
   socials: z.array(socialSchema),
@@ -88,7 +107,16 @@ export const siteContentSchema = z.object({
   rescheduleNoticeHours: settingsSchemas.rescheduleNoticeHours,
   freeReschedules: settingsSchemas.freeReschedules,
   terms: z.object({ version: z.number().int().positive(), bodyMd: z.string() }),
+  /** Active photos, in display order. */
+  photos: z.array(photoSchema).default([]),
+  /** Categories that have at least one active photo, in order. */
+  categories: z.array(categorySchema).default([]),
+  heroPhoto: photoSchema.nullable().default(null),
+  avatarPhoto: photoSchema.nullable().default(null),
 })
+
+export type Photo = z.infer<typeof photoSchema>
+export type PhotoCategory = z.infer<typeof categorySchema>
 
 export type Profile = z.infer<typeof profileSchema>
 export type Social = z.infer<typeof socialSchema>

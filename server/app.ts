@@ -7,6 +7,8 @@ import { secureHeaders } from 'hono/secure-headers'
 import { isProd } from './env.ts'
 import { requireAdmin, type AdminEnv } from './lib/session.ts'
 import { adminContentRoutes } from './routes/admin/content.ts'
+import { adminPhotoRoutes } from './routes/admin/photos.ts'
+import { imgRoutes } from './routes/img.ts'
 import { authRoutes } from './routes/auth.ts'
 import { contentRoutes } from './routes/content.ts'
 import { healthRoutes } from './routes/health.ts'
@@ -50,8 +52,12 @@ app.use(
   }),
 )
 
+const tooLarge = bodyLimit({ maxSize: 1024 * 1024, onError: (c) => c.json({ error: 'Request too large' }, 413) })
+const uploadLimit = bodyLimit({ maxSize: 26 * 1024 * 1024, onError: (c) => c.json({ error: 'Photos must be under 25 MB.' }, 413) })
+
 const api = new Hono()
-api.use(bodyLimit({ maxSize: 1024 * 1024, onError: (c) => c.json({ error: 'Request too large' }, 413) }))
+// 1 MB for JSON; photo uploads get 25 MB (plus multipart overhead).
+api.use((c, next) => (c.req.method === 'POST' && c.req.path === '/api/admin/photos' ? uploadLimit(c, next) : tooLarge(c, next)))
 api.route('/', healthRoutes)
 api.route('/', contentRoutes)
 api.route('/', authRoutes)
@@ -59,10 +65,12 @@ api.route('/', authRoutes)
 const admin = new Hono<AdminEnv>()
 admin.use(requireAdmin)
 admin.route('/', adminContentRoutes)
+admin.route('/', adminPhotoRoutes)
 api.route('/admin', admin)
 
 api.all('*', (c) => c.json({ error: 'Not found' }, 404))
 app.route('/api', api)
+app.route('/img', imgRoutes)
 
 // Vite build output. Hashed files never change, so browsers can keep them for a year.
 app.use(

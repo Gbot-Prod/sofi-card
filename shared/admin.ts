@@ -66,3 +66,39 @@ export type AdminContent = {
 }
 
 export type TermsHistory = { current: AdminContent['terms']; versions: { version: number; createdAt: string; bodyMd: string }[] }
+
+// ── Phase 3: gallery ───────────────────────────────────────────────────
+
+export const photoPatchSchema = z.object({
+  alt: z.string().trim().max(300).optional(),
+  categoryId: z.number().int().positive().optional(),
+  active: z.boolean().optional(),
+})
+
+export const categoryCreateSchema = z.object({ name: z.string().trim().min(1, 'Add a name').max(40) })
+
+export const profilePhotosSchema = z.object({
+  heroPhotoId: z.uuid().nullable().optional(),
+  avatarPhotoId: z.uuid().nullable().optional(),
+})
+
+export type AdminPhoto = {
+  id: string
+  categoryId: number
+  alt: string
+  width: number
+  height: number
+  color: string
+  active: boolean
+  src: { thumb: string; md: string; lg: string }
+}
+
+export type AdminCategory = { id: number; slug: string; name: string; coverPhotoId: string | null; count: number }
+
+export type AdminGallery = {
+  storageReady: boolean
+  categories: AdminCategory[]
+  photos: AdminPhoto[]
+  heroPhotoId: string | null
+  avatarPhotoId: string | null
+}
