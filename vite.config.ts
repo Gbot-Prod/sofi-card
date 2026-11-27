@@ -8,4 +8,11 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  // In dev the API runs on :3000 (`npm run dev` starts both).
+  server: {
+    proxy: {
+      '/api': 'http://localhost:3000',
+      '/img': 'http://localhost:3000',
+    },
+  },
 })

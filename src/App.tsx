@@ -1,32 +1,26 @@
-import React, { useState } from 'react';
-
-import './App.css'
-
-import ProfileCard from './Components/ProfileCard'
-import PricingCard from './Components/Pricing/Pricing'
-import ContactCard from './Components/ContactCard'
+import { Route, Routes } from 'react-router'
+import Nav from './sections/Nav'
+import Footer from './sections/Footer'
+import Home from './pages/Home'
+import Book from './pages/Book'
+import Terms from './pages/Terms'
 
 function App() {
-  const [modal, setModal] = useState(false);
-
-  const toggleModal = () => {
-    setModal(!modal);
-  }
-
   return (
-    <main className="app">
-      <div className="left-container">
-        <ProfileCard onOpenContact={() => setModal(true)} />
+    <>
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-plum focus:px-3 focus:py-2 focus:text-blush">
+        Skip to content
+      </a>
+      <Nav />
+      <div id="content">
+        <Routes>
+          <Route path="/book" element={<Book />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
       </div>
-      <div className="right-container">
-        <PricingCard />
-      </div>
-
-      {modal && (
-        <ContactCard onClose={() => setModal(false)} />
-      )}
-
-    </main>
+      <Footer />
+    </>
   )
 }
 

@@ -1,30 +1,78 @@
 @import "tailwindcss";
 
-:root {
-  --bg: #fff;
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+/* Blush theme. Design reference: https://claude.ai/artifact/RNz3A5jBdiJXfE6bHhmR1Z */
+@theme {
+  --color-blush: #fbeff2;       /* page background */
+  --color-tint: #f6e3e9;        /* alternate section background */
+  --color-tone: #f3d9e1;        /* image placeholders */
+  --color-plum: #2a1a20;        /* text */
+  --color-muted: #7a5a66;       /* secondary text (5:1 on blush) */
+  --color-line: #ebcfd8;        /* hairlines, card borders */
+  --color-line-strong: #ddb3c1; /* outline buttons, inputs */
+  --color-rose: #c2255c;        /* accent; white text on it passes AA */
+  --color-rose-dark: #a61e4d;
 
-  font: 18px/1.45 var(--sans);
-  color: #23201d;
-  background: var(--bg);
+  --font-sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+}
+
+:root {
+  font: 16px/1.55 var(--font-sans);
+  color: var(--color-plum);
+  background: var(--color-blush);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
   }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-blush);
 }
 
 #root {
   min-height: 100svh;
 }
 
-* {
-  box-sizing: border-box;
+/* Sections scrolled to from the sticky nav shouldn't hide under it. */
+section[id] {
+  scroll-margin-top: 4.5rem;
 }
 
-body {
-  margin: 0;
+:focus-visible {
+  outline: 2px solid var(--color-rose);
+  outline-offset: 3px;
+}
+
+@utility eyebrow {
+  @apply text-[0.8rem] font-semibold tracking-[0.12em] text-muted uppercase;
+}
+@utility display {
+  @apply font-display leading-[0.95] font-extrabold tracking-[-0.03em];
+}
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center rounded-full px-6 text-[0.95rem] font-semibold transition hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-rose text-white hover:bg-rose-dark;
+}
+@utility btn-outline {
+  @apply btn border border-line-strong font-medium hover:border-plum;
+}
+@utility btn-light {
+  @apply btn bg-white text-plum hover:bg-blush;
 }
