@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     environment: 'node',
+    // Route tests share one local database.
+    fileParallelism: false,
     include: ['shared/**/*.test.ts', 'server/**/*.test.ts'],
   },
 })

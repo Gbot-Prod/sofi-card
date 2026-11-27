@@ -1,8 +1,13 @@
 import { readFile } from 'node:fs/promises'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
+import { secureHeaders } from 'hono/secure-headers'
 import { isProd } from './env.ts'
+import { requireAdmin, type AdminEnv } from './lib/session.ts'
+import { adminContentRoutes } from './routes/admin/content.ts'
+import { authRoutes } from './routes/auth.ts'
 import { contentRoutes } from './routes/content.ts'
 import { healthRoutes } from './routes/health.ts'
 
@@ -10,7 +15,7 @@ const DIST = './dist'
 
 export const app = new Hono()
 
-// One JSON log line per request.
+// One JSON log line per request. No query strings: they can hold manage tokens.
 app.use(async (c, next) => {
   const start = performance.now()
   await next()
@@ -24,9 +29,38 @@ app.use(async (c, next) => {
   )
 })
 
+app.use(
+  secureHeaders({
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:', 'blob:'],
+      // Web3Forms goes away in phase 4.
+      connectSrc: ["'self'", 'https://api.web3forms.com'],
+      frameAncestors: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      objectSrc: ["'none'"],
+    },
+    // Keeps manage-link tokens out of Referer headers.
+    referrerPolicy: 'same-origin',
+    crossOriginEmbedderPolicy: false,
+  }),
+)
+
 const api = new Hono()
+api.use(bodyLimit({ maxSize: 1024 * 1024, onError: (c) => c.json({ error: 'Request too large' }, 413) }))
 api.route('/', healthRoutes)
 api.route('/', contentRoutes)
+api.route('/', authRoutes)
+
+const admin = new Hono<AdminEnv>()
+admin.use(requireAdmin)
+admin.route('/', adminContentRoutes)
+api.route('/admin', admin)
+
 api.all('*', (c) => c.json({ error: 'Not found' }, 404))
 app.route('/api', api)
 

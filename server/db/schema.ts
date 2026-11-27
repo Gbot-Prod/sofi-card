@@ -102,3 +102,23 @@ export const termsVersions = pgTable('terms_versions', {
   bodyMd: text('body_md').notNull(),
   ...timestamps,
 })
+
+// ── Phase 2: admin auth ────────────────────────────────────────────────
+
+/** Magic-link tokens. Only the keyed hash is stored. */
+export const loginTokens = pgTable('login_tokens', {
+  tokenHash: text('token_hash').primaryKey(),
+  email: text('email').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+  createdIp: text('created_ip'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const sessions = pgTable('sessions', {
+  idHash: text('id_hash').primaryKey(),
+  email: text('email').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  userAgent: text('user_agent'),
+})

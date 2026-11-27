@@ -28,6 +28,7 @@ dist-ssr
 
 # Local planning notes
 BACKEND_PLAN.md
+.claude/improve-log.md
 
 # Server build
 server-dist
